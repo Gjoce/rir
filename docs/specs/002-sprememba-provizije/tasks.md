@@ -89,9 +89,9 @@ Migracije, `resources/config/`, `.github/workflows/`, `go.mod`/`mise.toml` in Re
 
 Prijava `admin@cybermedico.com` + TOTP, `mise run develop`:
 
-- [ ] **T32** Obrazec za dr. Carter: `-1`, `101`, `12.5` in prazno polje vrnejo obrazec z napako; provizija ostane *20 %*, v Mailpitu ni nove e-pošte.
-- [ ] **T33** `25` brez obrazložitve (ali samo presledki) → napaka, nič shranjeno.
-- [ ] **T34** `25` + *New contract terms* → `/doctors` prikaže *25 %*; v Mailpitu e-pošta za `dr.carter@cybermedico.com` s *20 %* → *25 %* in razlogom.
-- [ ] **T35** `GET` in `POST /doctors/<naključen UUID>/provision` kot admin → 404.
-- [ ] **T36** Prijava `dr.carter@cybermedico.com`: nadzorna plošča prikaže *25 %* brez možnosti urejanja; `/doctors/<id>/provision` in `POST` → 403.
-- [ ] **T37** Stanje vrnjeno: vsi zdravniki *20 %*.
+- [x] **T32** Obrazec za dr. Carter: `-1`, `101`, `12.5` in prazno polje vrnejo obrazec z napako; provizija ostane *20 %*, v Mailpitu ni nove e-pošte.
+- [x] **T33** `25` brez obrazložitve (ali samo presledki) → napaka, nič shranjeno.
+- [x] **T34** `25` + *New contract terms* → `/doctors` prikaže *25 %*; v Mailpitu e-pošta za `dr.carter@cybermedico.com` s *20 %* → *25 %* in razlogom.
+- [x] **T35** `GET` in `POST /doctors/<naključen UUID>/provision` kot admin → 404.
+- [x] **T36** Prijava `dr.carter@cybermedico.com`: nadzorna plošča prikaže *25 %* brez možnosti urejanja; `/doctors/<id>/provision` in `POST` → 403.
+- [x] **T37** Stanje vrnjeno: vsi zdravniki *20 %*.
