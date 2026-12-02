@@ -405,6 +405,7 @@ func initializeRiver(ctx context.Context, dbPool *pgxpool.Pool, mailer *email.Em
 	river.AddWorker(riverWorkers, workers.NewVideoCallReminderWorker(dbPool, mailer, videoURLBuilder, log.Logger))
 	river.AddWorker(riverWorkers, workers.NewConsultationSignatureWorker(dbPool, storageService, keyCipher, log.Logger))
 	river.AddWorker(riverWorkers, workers.NewDoctorDeadlineReminderWorker(dbPool, mailer, videoURLBuilder.BaseURL, log.Logger))
+	river.AddWorker(riverWorkers, workers.NewDoctorProvisionEmailWorker(dbPool, mailer, videoURLBuilder.BaseURL, log.Logger))
 	river.AddWorker(riverWorkers, workers.NewWrittenNotAttendedWorker(dbPool, log.Logger))
 	river.AddWorker(riverWorkers, workers.NewVideoUnscheduledNotAttendedWorker(dbPool, log.Logger))
 	river.AddWorker(riverWorkers, workers.NewVideoScheduledNotAttendedWorker(dbPool, log.Logger))

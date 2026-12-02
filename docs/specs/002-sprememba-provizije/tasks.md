@@ -27,17 +27,17 @@ Migracije, `resources/config/`, `.github/workflows/`, `go.mod`/`mise.toml` in Re
 
 ## Commit 2 – `feat: add provision change email worker`
 
-- [ ] **T5** Napiši `email_templates/doctor_provision_changed_test.go` s `TestDoctorProvisionChangedEmail`: izris `DoctorProvisionChanged(ProvisionChange{...})` v buffer vsebuje ime zdravnika, *20 %*, *25 %*, razlog in `href` povezave; drugi primer: razlog `<script>alert(1)</script>` se pojavi escapiran (`&lt;script&gt;`).
+- [x] **T5** Napiši `email_templates/doctor_provision_changed_test.go` s `TestDoctorProvisionChangedEmail`: izris `DoctorProvisionChanged(ProvisionChange{...})` v buffer vsebuje ime zdravnika, *20 %*, *25 %*, razlog in `href` povezave; drugi primer: razlog `<script>alert(1)</script>` se pojavi escapiran (`&lt;script&gt;`).
   *Preveri:* test se ne prevede, ker predloga še ne obstaja.
-- [ ] **T6** Ustvari `email_templates/doctor_provision_changed.templ`: tip `ProvisionChange` (DoctorName, OldProvision, NewProvision, Reason, Link) in `DoctorProvisionChanged` po vzoru `doctor_deadline_reminder.templ` (`EmailHead` *Your provision has been changed*, `content`, `info-box` s prejšnjo in novo provizijo, blok z razlogom brez `templ.Raw`, gumb *Open your dashboard*, `EmailHelper`, `EmailFooter`).
+- [x] **T6** Ustvari `email_templates/doctor_provision_changed.templ`: tip `ProvisionChange` (DoctorName, OldProvision, NewProvision, Reason, Link) in `DoctorProvisionChanged` po vzoru `doctor_deadline_reminder.templ` (`EmailHead` *Your provision has been changed*, `content`, `info-box` s prejšnjo in novo provizijo, blok z razlogom brez `templ.Raw`, gumb *Open your dashboard*, `EmailHelper`, `EmailFooter`).
   *Preveri:* `mise exec -- templ generate` ustvari `doctor_provision_changed_templ.go`; `go test ./email_templates/` zelen.
-- [ ] **T7** Ustvari `workers/doctor_provision_email.go`: `DoctorProvisionEmailArgs` (`doctor_id`, `old_provision`, `new_provision`, `reason`), `Kind() == "doctor_provision_email"`, `DoctorProvisionEmailWorker` in `NewDoctorProvisionEmailWorker(db, emailService, baseURL, logger)`.
+- [x] **T7** Ustvari `workers/doctor_provision_email.go`: `DoctorProvisionEmailArgs` (`doctor_id`, `old_provision`, `new_provision`, `reason`), `Kind() == "doctor_provision_email"`, `DoctorProvisionEmailWorker` in `NewDoctorProvisionEmailWorker(db, emailService, baseURL, logger)`.
   *Preveri:* `go vet ./workers/` brez napak.
-- [ ] **T8** Implementiraj `Work`: parametriziran `SELECT p.display_name, u.email FROM doctor_profile p JOIN users u ON u.id = p.id WHERE p.id = @id`; `ErrNoRows` → `river.JobCancel`; `Send` z zadevo *Your provision has been changed* in `Link: baseURL + "/dashboard"`; napake ovite, log brez razloga.
+- [x] **T8** Implementiraj `Work`: parametriziran `SELECT p.display_name, u.email FROM doctor_profile p JOIN users u ON u.id = p.id WHERE p.id = @id`; `ErrNoRows` → `river.JobCancel`; `Send` z zadevo *Your provision has been changed* in `Link: baseURL + "/dashboard"`; napake ovite, log brez razloga.
   *Preveri:* pregled kode: brez lepljenja nizov v SQL, ob napaki pošiljanja se vrne napaka (River ponovi).
-- [ ] **T9** V `initializeRiver` (`cmd/cybermedico/main.go`) dodaj `river.AddWorker(riverWorkers, workers.NewDoctorProvisionEmailWorker(dbPool, mailer, videoURLBuilder.BaseURL, log.Logger))`.
-  *Preveri:* `mise exec -- go build ./...` uspe; ob zagonu aplikacije ni napake River.
-- [ ] **T10** Končna kontrola (lint, Go testi, Rego testi), nato commit (`.templ`, `_templ.go`, test, worker, `main.go`).
+- [x] **T9** V `initializeRiver` (`cmd/cybermedico/main.go`) dodaj `river.AddWorker(riverWorkers, workers.NewDoctorProvisionEmailWorker(dbPool, mailer, videoURLBuilder.BaseURL, log.Logger))`.
+  *Preveri:* `mise exec -- go build ./...` uspe; ob zagonu aplikacije ni napake River. (Build preverjen; zagon se preveri v T22, ker vsebniki ob commitu 2 niso tekli.)
+- [x] **T10** Končna kontrola (lint, Go testi, Rego testi), nato commit (`.templ`, `_templ.go`, test, worker, `main.go`).
 
 ## Commit 3 – `feat: let admins change a doctor's provision`
 
