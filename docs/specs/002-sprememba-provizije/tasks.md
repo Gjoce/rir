@@ -17,13 +17,13 @@ Migracije, `resources/config/`, `.github/workflows/`, `go.mod`/`mise.toml` in Re
 
 ## Commit 1 – `test: cover change_provision policy`
 
-- [ ] **T1** V `authorization/policies_test/doctors_test.rego` dodaj `test_admin_changes_provision` (dovoljeno) in `test_doctor_cannot_change_provision` (zavrnjeno).
+- [x] **T1** V `authorization/policies_test/doctors_test.rego` dodaj `test_admin_changes_provision` (dovoljeno) in `test_doctor_cannot_change_provision` (zavrnjeno).
   *Preveri:* `mise run test:policies` – oba zelena (pravilo `change_provision` že obstaja v `doctors.rego`).
-- [ ] **T2** Dodaj `test_anonymous_cannot_change_provision` in `test_unknown_role_cannot_change_provision` (`Role: "nurse"`).
+- [x] **T2** Dodaj `test_anonymous_cannot_change_provision` in `test_unknown_role_cannot_change_provision` (`Role: "nurse"`).
   *Preveri:* `mise run test:policies` zelen; `mise exec -- opa check authorization/policies authorization/policies_test` brez napak.
-- [ ] **T3** Kontrola: začasno odstrani pravilo `change_provision` iz `doctors.rego` in preveri, da T1 pade; pravilo vrni (ni v commitu).
+- [x] **T3** Kontrola: začasno odstrani pravilo `change_provision` iz `doctors.rego` in preveri, da T1 pade; pravilo vrni (ni v commitu).
   *Preveri:* `git diff authorization/policies/` je prazen.
-- [ ] **T4** Končna kontrola (lint, Go testi, Rego testi), nato commit.
+- [x] **T4** Končna kontrola (lint, Go testi, Rego testi), nato commit.
 
 ## Commit 2 – `feat: add provision change email worker`
 
