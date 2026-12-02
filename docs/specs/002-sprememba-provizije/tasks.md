@@ -36,7 +36,7 @@ Migracije, `resources/config/`, `.github/workflows/`, `go.mod`/`mise.toml` in Re
 - [x] **T8** Implementiraj `Work`: parametriziran `SELECT p.display_name, u.email FROM doctor_profile p JOIN users u ON u.id = p.id WHERE p.id = @id`; `ErrNoRows` → `river.JobCancel`; `Send` z zadevo *Your provision has been changed* in `Link: baseURL + "/dashboard"`; napake ovite, log brez razloga.
   *Preveri:* pregled kode: brez lepljenja nizov v SQL, ob napaki pošiljanja se vrne napaka (River ponovi).
 - [x] **T9** V `initializeRiver` (`cmd/cybermedico/main.go`) dodaj `river.AddWorker(riverWorkers, workers.NewDoctorProvisionEmailWorker(dbPool, mailer, videoURLBuilder.BaseURL, log.Logger))`.
-  *Preveri:* `mise exec -- go build ./...` uspe; ob zagonu aplikacije ni napake River. (Build preverjen; zagon se preveri v T22, ker vsebniki ob commitu 2 niso tekli.)
+  *Preveri:* `mise exec -- go build ./...` uspe; ob zagonu aplikacije ni napake River.
 - [x] **T10** Končna kontrola (lint, Go testi, Rego testi), nato commit (`.templ`, `_templ.go`, test, worker, `main.go`).
 
 ## Commit 3 – `feat: let admins change a doctor's provision`
@@ -63,8 +63,7 @@ Migracije, `resources/config/`, `.github/workflows/`, `go.mod`/`mise.toml` in Re
   *Preveri:* pregled kode: dovoljenje pred poizvedbo, SQL parametriziran.
 - [x] **T21** Implementiraj `DoctorProvisionSubmit`: `IsAllowed` (403) → `validateProvisionChange` → `Begin` + `defer` rollback → `SELECT ... FOR UPDATE OF f` (404) → ob napakah `R200` z obrazcem → `UPDATE doctor_financials SET provision, provision_change_reason` → `InsertTx(DoctorProvisionEmailArgs{...}, &river.InsertOpts{MaxAttempts: 5})` → `Commit` → `R303` na `/doctors`.
   *Preveri:* `mise exec -- go build ./...` uspe; pregled kode: `UPDATE` in `InsertTx` sta za vrnitvijo obrazca z napakami in v isti transakciji; vse napake ovite.
-- [ ] **T22** Ročni dim test (`mise run develop`, admin): `/doctors` prikaže *20 %* in *Change provision*; `12.5` vrne obrazec z napako; `25` + razlog preusmeri na `/doctors` s *25 %*; e-pošta v Mailpitu (`http://localhost:8025`). Stanje vrni na *20 %*.
-  *Odprto:* ob commitu 3 vsebniki niso tekli; preveri skupaj z zagonom workerja iz T9 pred končnim ročnim preverjanjem.
+- [x] **T22** Ročni dim test (`mise run develop`, admin): `/doctors` prikaže *20 %* in *Change provision*; `12.5` vrne obrazec z napako; `25` + razlog preusmeri na `/doctors` s *25 %*; e-pošta v Mailpitu (`http://localhost:8025`). Stanje vrni na *20 %*.
 - [x] **T23** Končna kontrola (lint, Go testi, Rego testi), nato commit (`openapi.yml`, `ogen/`, `doctors.go`, `doctors.templ`, `doctors_templ.go`, `doctor_provision.templ`, `doctor_provision_templ.go`, `doctors_test.go`, `main.go`).
 
 ## Commit 4 – `feat: show provision on doctor dashboard`
@@ -75,17 +74,16 @@ Migracije, `resources/config/`, `.github/workflows/`, `go.mod`/`mise.toml` in Re
   *Preveri:* `go vet ./cmd/cybermedico/api/html/` brez napak.
 - [x] **T26** V `dashboard.templ` dodaj panel *Your provision* (vrednost + *Set by the administrator*) v obstoječo vrsto povzetkov, samo kadar je `ShowProvision`; brez obrazca in povezave.
   *Preveri:* `templ generate` uspe; `go test ./cmd/cybermedico/api/html/ -run TestDashboard` zelen.
-- [ ] **T27** Ročno: dr. Carter vidi *20 %* na nadzorni plošči, admin panela ne vidi.
-  *Odprto:* ob commitu 4 vsebniki niso tekli; preveri skupaj s T9 in T22.
+- [x] **T27** Ročno: dr. Carter vidi *20 %* na nadzorni plošči, admin panela ne vidi.
 - [x] **T28** Končna kontrola (lint, Go testi, Rego testi), nato commit.
 
 ## Commit 5 – `test: cover provision routes login redirect in hurl`
 
-- [ ] **T29** V `tests/hurl/doctors.hurl` dodaj primer s komentarjem: `GET {{host}}/doctors/22222222-2222-2222-2222-222222222221/provision` brez prijave → `HTTP 303`, `Location == "/auth/login"`.
+- [x] **T29** V `tests/hurl/doctors.hurl` dodaj primer s komentarjem: `GET {{host}}/doctors/22222222-2222-2222-2222-222222222221/provision` brez prijave → `HTTP 303`, `Location == "/auth/login"`.
   *Preveri:* `mise run test:hurl` (aplikacija teče) – primer zelen.
-- [ ] **T30** Dodaj primer: `POST` na isto pot z `[Form] provision: 50`, `reason: test` brez prijave → `303` na `/auth/login`.
+- [x] **T30** Dodaj primer: `POST` na isto pot z `[Form] provision: 50`, `reason: test` brez prijave → `303` na `/auth/login`.
   *Preveri:* `mise run test:hurl` zelen; v Mailpitu ni nove e-pošte (zahtevek ni ničesar spremenil).
-- [ ] **T31** Končna kontrola (lint, Go testi, Rego testi, `mise run test:hurl`), nato commit.
+- [x] **T31** Končna kontrola (lint, Go testi, Rego testi, `mise run test:hurl`), nato commit.
 
 ## Končno ročno preverjanje (po vseh commitih)
 
