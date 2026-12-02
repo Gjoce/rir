@@ -41,30 +41,31 @@ Migracije, `resources/config/`, `.github/workflows/`, `go.mod`/`mise.toml` in Re
 
 ## Commit 3 – `feat: let admins change a doctor's provision`
 
-- [ ] **T11** V `cmd/cybermedico/openapi.yml` dodaj `GET /doctors/{id}/provision` (`operationId: doctor_provision_form`, `sessionCookie`, `UUID`, odgovora `200` in `default`).
+- [x] **T11** V `cmd/cybermedico/openapi.yml` dodaj `GET /doctors/{id}/provision` (`operationId: doctor_provision_form`, `sessionCookie`, `UUID`, odgovora `200` in `default`).
   *Preveri:* `mise run generate` uspe; v `ogen/oas_server_gen.go` obstaja `DoctorProvisionForm`.
-- [ ] **T12** Dodaj `POST /doctors/{id}/provision` (`operationId: doctor_provision_submit`, `UUID`, telo `application/x-www-form-urlencoded` z neobveznima **string** poljema `provision` in `reason`, odgovori `200`, `303`, `default`).
+- [x] **T12** Dodaj `POST /doctors/{id}/provision` (`operationId: doctor_provision_submit`, `UUID`, telo `application/x-www-form-urlencoded` z neobveznima **string** poljema `provision` in `reason`, odgovori `200`, `303`, `default`).
   *Preveri:* `mise run generate` uspe; obstaja `DoctorProvisionSubmitReq` s poljema `Provision`, `Reason` tipa `OptString`. `go build ./...` pade, ker manjkata handlerja – pričakovano.
-- [ ] **T13** V `doctors_test.go` napiši tabelarični `TestValidateProvisionChange`: veljavni `"0"`, `"100"`, `"25"`, `" 25 "` (→ 25); zavrnjeni `"-1"`, `"101"`, `"12.5"`, `""`, `"abc"`, `"1e2"` (napaka pri `Provision`); razlog `""`, `"   "` (napaka *A reason is required*), 1000 znakov OK, 1001 znakov napaka; oba neveljavna → obe napaki; razlog se vrne obrezan.
+- [x] **T13** V `doctors_test.go` napiši tabelarični `TestValidateProvisionChange`: veljavni `"0"`, `"100"`, `"25"`, `" 25 "` (→ 25); zavrnjeni `"-1"`, `"101"`, `"12.5"`, `""`, `"abc"`, `"1e2"` (napaka pri `Provision`); razlog `""`, `"   "` (napaka *A reason is required*), 1000 znakov OK, 1001 znakov napaka; oba neveljavna → obe napaki; razlog se vrne obrezan.
   *Preveri:* test se ne prevede (funkcija še ne obstaja).
-- [ ] **T14** V `doctors.go` implementiraj `maxProvisionReasonLength`, `provisionErrors` z `any()` in `validateProvisionChange` (`TrimSpace`, `strconv.Atoi`, meje 0–100, `utf8.RuneCountInString`).
+- [x] **T14** V `doctors.go` implementiraj `maxProvisionReasonLength`, `provisionErrors` z `any()` in `validateProvisionChange` (`TrimSpace`, `strconv.Atoi`, meje 0–100, `utf8.RuneCountInString`).
   *Preveri:* `go test ./cmd/cybermedico/api/html/ -run TestValidateProvisionChange` zelen.
-- [ ] **T15** Napiši tabelarični `TestFormatProvision` (`20` → *20 %*, `0` → *0 %*, `nil` → *Not set*) in implementiraj `formatProvision(*int) string`.
+- [x] **T15** Napiši tabelarični `TestFormatProvision` (`20` → *20 %*, `0` → *0 %*, `nil` → *Not set*) in implementiraj `formatProvision(*int) string`.
   *Preveri:* `go test ./cmd/cybermedico/api/html/ -run TestFormatProvision` zelen.
-- [ ] **T16** `DoctorsHandler` dobi polje `riverClient *river.Client[pgx.Tx]`; `NewDoctorsHandler(authService, db, riverClient)`; v `initializeHTMLServer` posodobi klic. `DoctorRow` dobi `Provision *int`; `DoctorsForm` uporabi `LEFT JOIN doctor_financials` (SQL iz načrta).
+- [x] **T16** `DoctorsHandler` dobi polje `riverClient *river.Client[pgx.Tx]`; `NewDoctorsHandler(authService, db, riverClient)`; v `initializeHTMLServer` posodobi klic. `DoctorRow` dobi `Provision *int`; `DoctorsForm` uporabi `LEFT JOIN doctor_financials` (SQL iz načrta).
   *Preveri:* `go vet ./cmd/cybermedico/...` brez napak v `doctors.go` in `main.go` (manjkajoča handlerja iz T12 sta še pričakovana napaka builda).
-- [ ] **T17** V `doctors.templ` dodaj stolpec *Provision* (`formatProvision`) in v *Action* povezavo *Change provision* na `/doctors/{id}/provision`, samo če `Provision != nil`. Razširi `TestDoctorsPageRendersAllDoctors`: *20 %*, `href="/doctors/{id}/provision"`; zdravnik s `Provision: nil` nima povezave.
+- [x] **T17** V `doctors.templ` dodaj stolpec *Provision* (`formatProvision`) in v *Action* povezavo *Change provision* na `/doctors/{id}/provision`, samo če `Provision != nil`. Razširi `TestDoctorsPageRendersAllDoctors`: *20 %*, `href="/doctors/{id}/provision"`; zdravnik s `Provision: nil` nima povezave.
   *Preveri:* `templ generate` uspe; `go test ./cmd/cybermedico/api/html/ -run TestDoctorsPage` zelen.
-- [ ] **T18** Ustvari `doctor_provision.templ`: tip `ProvisionForm` (v `doctors.go`) in `DoctorProvisionPage(f ProvisionForm)` po načrtu (drobtinice, trenutna provizija, `textarea reason`, `input type="number" name="provision" min="0" max="100" step="1"`, `aria-invalid` + `<small>` pri napaki, *Save and submit*, *Cancel*, opomba o e-pošti).
+- [x] **T18** Ustvari `doctor_provision.templ`: tip `ProvisionForm` (v `doctors.go`) in `DoctorProvisionPage(f ProvisionForm)` po načrtu (drobtinice, trenutna provizija, `textarea reason`, `input type="number" name="provision" min="0" max="100" step="1"`, `aria-invalid` + `<small>` pri napaki, *Save and submit*, *Cancel*, opomba o e-pošti).
   *Preveri:* `mise exec -- templ generate` ustvari `doctor_provision_templ.go`.
-- [ ] **T19** Dodaj `TestDoctorProvisionPageShowsErrors` (izris z `Provision: "12.5"`, `Reason: ""` in obema napakama: vrednost `12.5` ostane v polju, obe sporočili in `aria-invalid="true"` sta v HTML, `action="/doctors/{id}/provision"`) in primer brez napak (ni `aria-invalid`, prikazana trenutna provizija).
+- [x] **T19** Dodaj `TestDoctorProvisionPageShowsErrors` (izris z `Provision: "12.5"`, `Reason: ""` in obema napakama: vrednost `12.5` ostane v polju, obe sporočili in `aria-invalid="true"` sta v HTML, `action="/doctors/{id}/provision"`) in primer brez napak (ni `aria-invalid`, prikazana trenutna provizija).
   *Preveri:* `go test ./cmd/cybermedico/api/html/ -run TestDoctorProvisionPage` zelen.
-- [ ] **T20** Implementiraj `DoctorProvisionForm`: najprej `IsAllowed("change_provision")` (403, `ButtonLink: "/dashboard"`), nato `SELECT` imena in provizije; `ErrNoRows` → 404 *Doctor not found*; izris v `R200`.
+- [x] **T20** Implementiraj `DoctorProvisionForm`: najprej `IsAllowed("change_provision")` (403, `ButtonLink: "/dashboard"`), nato `SELECT` imena in provizije; `ErrNoRows` → 404 *Doctor not found*; izris v `R200`.
   *Preveri:* pregled kode: dovoljenje pred poizvedbo, SQL parametriziran.
-- [ ] **T21** Implementiraj `DoctorProvisionSubmit`: `IsAllowed` (403) → `validateProvisionChange` → `Begin` + `defer` rollback → `SELECT ... FOR UPDATE OF f` (404) → ob napakah `R200` z obrazcem → `UPDATE doctor_financials SET provision, provision_change_reason` → `InsertTx(DoctorProvisionEmailArgs{...}, &river.InsertOpts{MaxAttempts: 5})` → `Commit` → `R303` na `/doctors`.
+- [x] **T21** Implementiraj `DoctorProvisionSubmit`: `IsAllowed` (403) → `validateProvisionChange` → `Begin` + `defer` rollback → `SELECT ... FOR UPDATE OF f` (404) → ob napakah `R200` z obrazcem → `UPDATE doctor_financials SET provision, provision_change_reason` → `InsertTx(DoctorProvisionEmailArgs{...}, &river.InsertOpts{MaxAttempts: 5})` → `Commit` → `R303` na `/doctors`.
   *Preveri:* `mise exec -- go build ./...` uspe; pregled kode: `UPDATE` in `InsertTx` sta za vrnitvijo obrazca z napakami in v isti transakciji; vse napake ovite.
 - [ ] **T22** Ročni dim test (`mise run develop`, admin): `/doctors` prikaže *20 %* in *Change provision*; `12.5` vrne obrazec z napako; `25` + razlog preusmeri na `/doctors` s *25 %*; e-pošta v Mailpitu (`http://localhost:8025`). Stanje vrni na *20 %*.
-- [ ] **T23** Končna kontrola (lint, Go testi, Rego testi), nato commit (`openapi.yml`, `ogen/`, `doctors.go`, `doctors.templ`, `doctors_templ.go`, `doctor_provision.templ`, `doctor_provision_templ.go`, `doctors_test.go`, `main.go`).
+  *Odprto:* ob commitu 3 vsebniki niso tekli; preveri skupaj z zagonom workerja iz T9 pred končnim ročnim preverjanjem.
+- [x] **T23** Končna kontrola (lint, Go testi, Rego testi), nato commit (`openapi.yml`, `ogen/`, `doctors.go`, `doctors.templ`, `doctors_templ.go`, `doctor_provision.templ`, `doctor_provision_templ.go`, `doctors_test.go`, `main.go`).
 
 ## Commit 4 – `feat: show provision on doctor dashboard`
 

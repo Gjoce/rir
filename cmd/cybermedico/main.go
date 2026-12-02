@@ -481,7 +481,7 @@ func initializeHTMLServer(dbPool *pgxpool.Pool, authService *html.AuthService, s
 		html.NewConsultationsHandler(dbPool, authService, storageService, riverClient),
 		html.NewVideoPageHandler(dbPool, authService, videoURLBuilder.JoinSecret),
 		html.NewICEHandler(initializeTURNConfig(), videoAuthorize),
-		html.NewDoctorsHandler(authService, dbPool),
+		html.NewDoctorsHandler(authService, dbPool, riverClient),
 	},
 		authHandler,
 		ogen.WithErrorHandler(errors.ErrorHandler),
