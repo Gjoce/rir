@@ -69,14 +69,15 @@ Migracije, `resources/config/`, `.github/workflows/`, `go.mod`/`mise.toml` in Re
 
 ## Commit 4 – `feat: show provision on doctor dashboard`
 
-- [ ] **T24** Napiši `cmd/cybermedico/api/html/dashboard_test.go` s `TestDashboardShowsProvisionReadOnly`: izris `Dashboard` z `ShowProvision: true`, `Provision: "20 %"` vsebuje *Your provision* in *20 %*, ne vsebuje `/provision`; z `ShowProvision: false` panela ni.
+- [x] **T24** Napiši `cmd/cybermedico/api/html/dashboard_test.go` s `TestDashboardShowsProvisionReadOnly`: izris `Dashboard` z `ShowProvision: true`, `Provision: "20 %"` vsebuje *Your provision* in *20 %*, ne vsebuje `/provision`; z `ShowProvision: false` panela ni.
   *Preveri:* test se ne prevede (polji še ne obstajata).
-- [ ] **T25** V `DashboardData` dodaj `Provision string` in `ShowProvision bool`; v `Dashboard` za vlogo `doctor` preberi `SELECT provision FROM doctor_financials WHERE doctor_id = @user_id` (`ErrNoRows` → *Not set*, druga napaka → log in *—*), za `admin` `ShowProvision = false`.
+- [x] **T25** V `DashboardData` dodaj `Provision string` in `ShowProvision bool`; v `Dashboard` za vlogo `doctor` preberi `SELECT provision FROM doctor_financials WHERE doctor_id = @user_id` (`ErrNoRows` → *Not set*, druga napaka → log in *—*), za `admin` `ShowProvision = false`.
   *Preveri:* `go vet ./cmd/cybermedico/api/html/` brez napak.
-- [ ] **T26** V `dashboard.templ` dodaj panel *Your provision* (vrednost + *Set by the administrator*) v obstoječo vrsto povzetkov, samo kadar je `ShowProvision`; brez obrazca in povezave.
+- [x] **T26** V `dashboard.templ` dodaj panel *Your provision* (vrednost + *Set by the administrator*) v obstoječo vrsto povzetkov, samo kadar je `ShowProvision`; brez obrazca in povezave.
   *Preveri:* `templ generate` uspe; `go test ./cmd/cybermedico/api/html/ -run TestDashboard` zelen.
 - [ ] **T27** Ročno: dr. Carter vidi *20 %* na nadzorni plošči, admin panela ne vidi.
-- [ ] **T28** Končna kontrola (lint, Go testi, Rego testi), nato commit.
+  *Odprto:* ob commitu 4 vsebniki niso tekli; preveri skupaj s T9 in T22.
+- [x] **T28** Končna kontrola (lint, Go testi, Rego testi), nato commit.
 
 ## Commit 5 – `test: cover provision routes login redirect in hurl`
 
